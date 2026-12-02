@@ -1,56 +1,188 @@
-/* header and nav layout */
+/* header overlays the first (hero) section */
+header {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  z-index: 10;
+}
+
 header .nav-wrapper {
-  background-color: var(--background-color);
   width: 100%;
-  z-index: 2;
-  position: fixed;
+  padding: var(--space-s) var(--space-page-x) 0;
+  box-sizing: border-box;
 }
 
 header nav {
+  position: relative;
   box-sizing: border-box;
   display: grid;
+
+  /* mobile bar (Figma 390 frame): logo left, menu button right */
   grid-template:
-    'hamburger brand tools' var(--nav-height)
-    'sections sections sections' 1fr / auto 1fr auto;
+    'brand hamburger' 57px
+    / 1fr auto;
   align-items: center;
-  gap: 0 24px;
+  gap: 0 var(--space-m);
+  max-width: var(--content-max-width);
   margin: auto;
-  max-width: 1248px;
-  height: var(--nav-height);
-  padding: 0 24px;
+  padding: 0 var(--space-m);
   font-family: var(--body-font-family);
+  font-size: var(--nav-size);
+  line-height: 18px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+/* translucent bar behind the first row */
+header nav::before {
+  content: '';
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: stretch;
+  margin: 0 calc(-1 * var(--space-m));
+  background: var(--color-overlay-subtle);
 }
 
 header nav[aria-expanded='true'] {
   grid-template:
-    'hamburger brand' var(--nav-height)
-    'sections sections' 1fr
-    'tools tools' var(--nav-height) / auto 1fr;
+    'brand hamburger' 57px
+    'sections sections' auto
+    'lang lang' auto
+    'button button' auto
+    / 1fr auto;
+  align-content: start;
+  position: fixed;
+  inset: 0;
+  max-width: none;
   overflow-y: auto;
-  min-height: 100dvh;
+  background: var(--color-black);
+  padding: var(--space-s) calc(var(--space-page-x) + var(--space-m)) var(--space-xl);
 }
 
-@media (width >= 900px) {
-  header .nav-wrapper {
-    position: relative;
-  }
-
-  header nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 0 32px;
-    max-width: 1264px;
-    padding: 0 32px;
-  }
+header nav[aria-expanded='true']::before {
+  margin-inline: calc(-1 * (var(--space-page-x) + var(--space-m)));
 }
 
 header nav p {
   margin: 0;
-  line-height: 1;
+  line-height: inherit;
 }
 
 header nav a:any-link {
   color: currentcolor;
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+
+header nav a:hover {
+  text-decoration: none;
+  opacity: 0.75;
+}
+
+/* nav links: underline grows from the centre on hover / focus; stays on the current page */
+header nav .nav-sections a:any-link {
+  position: relative;
+}
+
+header nav .nav-sections a:any-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: currentcolor;
+  scale: 0 1;
+  transition: scale var(--dur-micro) var(--ease-out);
+}
+
+header nav .nav-sections a:hover,
+header nav .nav-sections a:focus-visible {
+  opacity: 1;
+}
+
+header nav .nav-sections a:hover::after,
+header nav .nav-sections a:focus-visible::after,
+header nav .nav-sections a[aria-current='page']::after {
+  scale: 1 1;
+}
+
+/* tools: language switch and CTA become direct grid items */
+header nav .nav-tools,
+header nav .nav-tools .default-content-wrapper {
+  display: contents;
+}
+
+header nav .nav-tools p:not(.button-wrapper) {
+  grid-area: lang;
+  display: none;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* mobile: the language switch lives in the open menu */
+header nav[aria-expanded='true'] .nav-tools p:not(.button-wrapper) {
+  display: flex;
+  margin-top: var(--space-xl);
+}
+
+header nav .nav-tools .icon {
+  width: 24px;
+  height: 24px;
+}
+
+header nav .nav-tools .button-wrapper {
+  grid-area: button;
+  display: none;
+  margin: var(--space-xl) 0 0;
+}
+
+header nav[aria-expanded='true'] .nav-tools .button-wrapper {
+  display: block;
+}
+
+header nav .nav-tools a.button:any-link {
+  position: relative;
+  border-color: var(--color-white);
+  background-color: var(--color-white);
+  color: var(--color-black);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    opacity var(--dur-section) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+header nav .nav-tools a.button:hover,
+header nav .nav-tools a.button:focus-visible {
+  opacity: 1;
+  border-color: var(--color-grey-300);
+  background-color: var(--color-grey-300);
+}
+
+/* CTA: a small arrow slides into the right padding; the button itself never moves */
+header nav .nav-tools a.button:any-link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-top: 1.5px solid currentcolor;
+  border-right: 1.5px solid currentcolor;
+  rotate: 45deg;
+  translate: -4px -50%;
+  opacity: 0;
+  transition:
+    opacity var(--dur-micro) var(--ease-out),
+    translate var(--dur-micro) var(--ease-out);
+}
+
+header nav .nav-tools a.button:hover::after,
+header nav .nav-tools a.button:focus-visible::after {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+header nav .nav-tools a.button:focus-visible {
+  outline-color: var(--color-white);
 }
 
 /* hamburger */
@@ -67,8 +199,9 @@ header nav .nav-hamburger button {
   border: 0;
   border-radius: 0;
   padding: 0;
-  background-color: var(--background-color);
+  background: none;
   color: inherit;
+  cursor: pointer;
   overflow: initial;
   text-overflow: initial;
   white-space: initial;
@@ -94,7 +227,6 @@ header nav[aria-expanded='false'] .nav-hamburger-icon,
 header nav[aria-expanded='false'] .nav-hamburger-icon::before,
 header nav[aria-expanded='false'] .nav-hamburger-icon::after {
   height: 2px;
-  border-radius: 2px;
   background: currentcolor;
 }
 
@@ -118,7 +250,6 @@ header nav[aria-expanded='true'] .nav-hamburger-icon::after {
   transform-origin: 2px 1px;
   width: 24px;
   height: 2px;
-  border-radius: 2px;
 }
 
 header nav[aria-expanded='true'] .nav-hamburger-icon::after {
@@ -127,31 +258,21 @@ header nav[aria-expanded='true'] .nav-hamburger-icon::after {
   transform: rotate(-45deg);
 }
 
-@media (width >= 900px) {
-  header nav .nav-hamburger {
-    display: none;
-    visibility: hidden;
-  }
-}
-
 /* brand */
-header .nav-brand {
+header nav .nav-brand {
   grid-area: brand;
-  flex-basis: 128px;
-  font-size: var(--heading-font-size-s);
-  font-weight: 700;
-  line-height: 1;
+  line-height: 0;
 }
 
 header nav .nav-brand img {
-  width: 128px;
+  display: block;
+  width: 80px;
   height: auto;
 }
 
 /* sections */
 header nav .nav-sections {
   grid-area: sections;
-  flex: 1 1 auto;
   display: none;
   visibility: hidden;
 }
@@ -164,12 +285,15 @@ header nav[aria-expanded='true'] .nav-sections {
 
 header nav .nav-sections ul {
   list-style: none;
-  padding-left: 0;
-  font-size: var(--body-font-size-s);
+  margin: var(--space-xl) 0 0;
+  padding: 0;
 }
 
-header nav .nav-sections ul > li {
-  font-weight: 500;
+header nav[aria-expanded='true'] .nav-sections ul > li {
+  padding: var(--space-s) 0;
+  border-bottom: 1px solid rgb(255 255 255 / 15%);
+  font-size: var(--heading-s-size);
+  line-height: var(--heading-s-line);
 }
 
 header nav .nav-sections .nav-drop > button {
@@ -180,43 +304,39 @@ header nav .nav-sections .nav-drop > button {
   cursor: pointer;
 }
 
-header nav .nav-sections .nav-drop > button::after {
-  content: '';
-  position: absolute;
-  top: 0.5em;
-  right: 2px;
-  transform: rotate(135deg);
-  width: 6px;
-  height: 6px;
-  border: 2px solid currentcolor;
-  border-radius: 0 1px 0 0;
-  border-width: 2px 2px 0 0;
-}
-
-header nav .nav-sections .nav-drop > button[aria-expanded='true']::after {
-  top: unset;
-  bottom: 0.5em;
-  transform: rotate(315deg);
-}
-
 header nav .nav-sections .nav-drop > button:focus-visible {
   outline: 2px solid currentcolor;
   outline-offset: 2px;
 }
 
-header nav .nav-sections ul > li > ul {
-  margin-top: 0;
-}
-
-header nav .nav-sections ul > li > ul > li {
-  font-weight: 400;
-}
-
-header nav .nav-sections .nav-drop > button[aria-expanded='false'] + ul {
+header nav .nav-sections .nav-drop:has(button[aria-expanded='false']) ul {
   display: none;
 }
 
 @media (width >= 900px) {
+  header .nav-wrapper {
+    padding-top: var(--space-m);
+  }
+
+  header nav {
+    grid-template:
+      'brand sections lang' 65px
+      '. . button' auto
+      / 1fr auto 1fr;
+    row-gap: var(--space-m);
+    padding: 0 var(--space-m);
+  }
+
+  header nav::before {
+    margin: 0;
+    margin-inline: calc(-1 * var(--space-m));
+  }
+
+  header nav .nav-hamburger {
+    display: none;
+    visibility: hidden;
+  }
+
   header nav .nav-sections {
     display: block;
     visibility: visible;
@@ -225,49 +345,78 @@ header nav .nav-sections .nav-drop > button[aria-expanded='false'] + ul {
 
   header nav .nav-sections ul {
     display: flex;
-    gap: 24px;
+    gap: 40px;
     margin: 0;
   }
 
-  header nav .nav-sections .default-content-wrapper > ul > li {
-    flex: 0 1 auto;
-    position: relative;
+  header nav .nav-tools p:not(.button-wrapper) {
+    display: flex;
+    justify-self: end;
   }
 
-  header nav .nav-sections .default-content-wrapper > ul > li > ul {
-    display: none;
-    position: relative;
-  }
-
-  header nav .nav-sections .default-content-wrapper > ul > li > button[aria-expanded='true'] + ul {
+  header nav .nav-tools .button-wrapper {
     display: block;
-    position: absolute;
-    left: -24px;
-    width: 200px;
-    top: 150%;
-    padding: 16px;
-    background-color: var(--light-color);
-    white-space: initial;
-  }
-
-  header nav .nav-sections .default-content-wrapper > ul > li > ul::before {
-    content: '';
-    position: absolute;
-    top: -8px;
-    left: 16px;
-    width: 0;
-    height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-bottom: 8px solid var(--light-color);
-  }
-
-  header nav .nav-sections .default-content-wrapper > ul > li > ul > li {
-    padding: 8px 0;
+    justify-self: end;
+    margin: 0 calc(-1 * var(--space-m)) 0 0;
   }
 }
 
-/* tools */
-header nav .nav-tools {
-  grid-area: tools;
+/* ==========================================================================
+   Mobile menu motion
+   ========================================================================== */
+
+@keyframes nav-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes nav-menu-out {
+  to {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@media (width < 900px) and (prefers-reduced-motion: no-preference) {
+  header nav {
+    background-color: rgb(0 0 0 / 0%);
+    transition: background-color var(--dur-text) var(--ease-out);
+  }
+
+  header nav[aria-expanded='true'] .nav-sections,
+  header nav[aria-expanded='true'] .nav-tools .button-wrapper {
+    animation: nav-menu-in var(--dur-text) var(--ease-out) both;
+  }
+
+  header nav[aria-expanded='true'] .nav-tools .button-wrapper {
+    animation-delay: 380ms;
+  }
+
+  header nav[aria-expanded='true'] .nav-sections li {
+    animation: nav-menu-in var(--dur-text) var(--ease-out) both;
+    animation-delay: calc(80ms + var(--i, 0) * 60ms);
+  }
+
+  header nav.nav-closing {
+    background-color: rgb(0 0 0 / 0%);
+  }
+
+  header nav.nav-closing .nav-sections,
+  header nav.nav-closing .nav-tools .button-wrapper {
+    animation: nav-menu-out 280ms var(--ease-mask) both;
+  }
+
+  header nav .nav-hamburger-icon::before,
+  header nav .nav-hamburger-icon::after {
+    transition: transform var(--dur-micro) var(--ease-out), top var(--dur-micro) var(--ease-out), bottom var(--dur-micro) var(--ease-out);
+  }
+}
+
+/* mobile menu: the CTA spans the full width, as in the Figma mobile frame */
+@media (width < 900px) {
+  header nav .nav-tools a.button:any-link {
+    width: 100%;
+  }
 }

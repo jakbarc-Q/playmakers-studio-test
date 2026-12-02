@@ -10,6 +10,8 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
+  toClassName,
+  toCamelCase,
 } from './aem.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
@@ -36,6 +38,29 @@ if (window.trustedTypes && window.trustedTypes.createPolicy) {
     createScript: (input) => input,
   });
 }
+
+/**
+ * Switches the motion system on, unless the page is open in an authoring canvas.
+ * Hidden "before reveal" styles only apply under html.motion, so without
+ * JavaScript (or if motion.js fails to load) all content stays visible.
+ */
+function enableMotion() {
+  const params = new URLSearchParams(window.location.search);
+  const authoring = params.has('quick-edit') || params.has('dapreview')
+    || document.querySelector('.prosemirror-editor');
+  if (!authoring && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('motion');
+  }
+}
+enableMotion();
+
+// motion utilities load in parallel with the first section, never blocking it
+const motionReady = import('./motion.js').catch((error) => {
+  document.documentElement.classList.remove('motion');
+  // eslint-disable-next-line no-console
+  console.error('Motion failed to load', error);
+  return null;
+});
 
 /**
  * load fonts.css and set a session storage flag
@@ -143,14 +168,142 @@ function decorateButtons(main) {
 }
 
 /**
+ * Applies authored "Section Metadata" tables to their sections.
+ * "Style" becomes section classes, "Background" (an image) becomes a
+ * full-bleed section background, any other key becomes a data attribute.
+ * @param {Element} main The container element
+ */
+function decorateSectionMetadata(main) {
+  main.querySelectorAll(':scope > .section .section-metadata').forEach((meta) => {
+    const section = meta.closest('.section');
+    [...meta.children].forEach((row) => {
+      const [keyCell, valueCell] = row.children;
+      if (!keyCell || !valueCell) return;
+      const key = toClassName(keyCell.textContent);
+      if (key === 'style') {
+        valueCell.textContent.split(',')
+          .map((style) => toClassName(style))
+          .filter(Boolean)
+          .forEach((style) => section.classList.add(style));
+      } else if (key === 'background') {
+        const picture = valueCell.querySelector('picture');
+        if (!picture) return;
+        const bg = document.createElement('div');
+        bg.className = 'section-background';
+        bg.append(picture);
+        section.prepend(bg);
+        section.classList.add('has-background');
+      } else if (key) {
+        section.dataset[toCamelCase(key)] = valueCell.textContent.trim();
+      }
+    });
+    const wrapper = meta.parentElement;
+    meta.remove();
+    if (wrapper && wrapper !== section && !wrapper.children.length) wrapper.remove();
+  });
+}
+
+/**
+ * Makes in-page links (#section-name) find their heading. Published pages give
+ * headings ids, but naming rules vary, so a link whose target is missing is matched
+ * to the heading with the same text (punctuation ignored, line breaks as spaces).
+ * @param {Element} main The container element
+ */
+function scrollToElement(el) {
+  // measure the laid-out position (ignoring reveal transforms, which move
+  // not-yet-revealed headings down until they animate in)
+  let top = 0;
+  for (let node = el; node; node = node.offsetParent) top += node.offsetTop;
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  window.scrollTo({ top: top - margin });
+}
+
+function decorateInPageLinks(main) {
+  const slug = (text) => text.toLowerCase().trim()
+    .replace(/[‘’'"]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+  const headingText = (h) => [...h.childNodes]
+    .map((n) => (n.nodeName === 'BR' ? ' ' : n.textContent)).join('');
+  main.querySelectorAll('a[href^="#"]').forEach((a) => {
+    const target = decodeURIComponent(a.getAttribute('href').slice(1));
+    if (!target || document.getElementById(target)) return;
+    const heading = [...main.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      .find((h) => slug(headingText(h)) === slug(target));
+    if (!heading) return;
+    if (heading.id) a.setAttribute('href', `#${heading.id}`);
+    else heading.id = target;
+  });
+
+  main.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    const id = a && decodeURIComponent(a.getAttribute('href').slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    window.history.pushState(null, '', `#${id}`);
+    scrollToElement(el);
+  });
+}
+
+/**
+ * Turns authored icon tokens such as ":globe:" into icon spans. Published pages arrive
+ * with these already converted, so this only matters for raw content (e.g. local preview).
+ * @param {Element} main The container element
+ */
+function decorateIconTokens(main) {
+  // icon names start with a letter, so times like 12:30:45 are left alone
+  const token = /:([a-z][a-z0-9]*(?:-[a-z0-9]+)*):/g;
+  const hasToken = /:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:/;
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) => (hasToken.test(node.nodeValue) && !node.parentElement.closest('pre, code')
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    const fragment = document.createDocumentFragment();
+    let last = 0;
+    node.nodeValue.replace(token, (match, name, offset) => {
+      fragment.append(node.nodeValue.slice(last, offset));
+      const span = document.createElement('span');
+      span.className = `icon icon-${name}`;
+      fragment.append(span);
+      last = offset + match.length;
+      return match;
+    });
+    fragment.append(node.nodeValue.slice(last));
+    node.replaceWith(fragment);
+  });
+}
+
+/**
+ * Workspace previews serve pages under /content/; point site links there too so
+ * navigation between previewed pages works. Published pages are unaffected.
+ * @param {Element} main The container element
+ */
+function decoratePreviewLinks(main) {
+  if (!window.location.pathname.startsWith('/content/')) return;
+  main.querySelectorAll('a[href^="/"]').forEach((a) => {
+    const href = a.getAttribute('href');
+    if (href.startsWith('//') || href.startsWith('/content/')) return;
+    a.setAttribute('href', href === '/' ? '/content/index' : `/content${href}`);
+  });
+}
+
+/**
  * Decorates the main element.
  * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  decorateIconTokens(main);
   decorateIcons(main);
+  decoratePreviewLinks(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  decorateSectionMetadata(main);
+  decorateInPageLinks(main);
   decorateBlocks(main);
   decorateButtons(main);
 }
@@ -187,11 +340,13 @@ async function loadLazy(doc) {
   loadHeader(doc.querySelector('body > header'));
 
   const main = doc.querySelector('main');
+  const motion = await motionReady;
+  motion?.decorateMotion(main);
   await loadSections(main);
 
   const { hash } = window.location;
   const element = hash ? doc.getElementById(hash.substring(1)) : false;
-  if (hash && element) element.scrollIntoView();
+  if (hash && element) scrollToElement(element);
 
   loadFooter(doc.querySelector('body > footer'));
 

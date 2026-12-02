@@ -3,6 +3,10 @@
   padding: 0;
 }
 
+main > .section.hero-container {
+  padding: 0;
+}
+
 .hero {
   position: relative;
   padding: 40px 24px;
@@ -13,7 +17,7 @@
   max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
-  color: var(--background-color);
+  color: var(--text-color);
 }
 
 .hero picture {
@@ -33,5 +37,376 @@
 @media (width >= 900px) {
   .hero {
     padding: 40px 32px;
+  }
+}
+
+/* shared: full-bleed photo variants (home, banner) */
+.hero:is(.home, .page),
+.hero.banner {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+
+  /* clip (not hidden) so the block doesn't become a scroll container for scroll timelines */
+  overflow: clip;
+  padding: var(--space-3xl) var(--space-page-x);
+  color: var(--color-white);
+}
+
+.hero:is(.home, .page) .hero-background,
+.hero.banner .hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero:is(.home, .page) .hero-background::after,
+.hero.banner .hero-background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.hero:is(.home, .page) .hero-background picture,
+.hero.banner .hero-background picture {
+  z-index: auto;
+}
+
+.hero:is(.home, .page) p,
+.hero.banner p {
+  margin: 0;
+}
+
+/* variant: home (sunset photo + scrolling wordmark) */
+.hero:is(.home, .page) {
+  justify-content: flex-end;
+  min-height: clamp(560px, 62.5vw, 900px);
+  padding-bottom: var(--space-xxl);
+}
+
+.hero:is(.home, .page) .hero-background::after {
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 0%, var(--color-black) 100%);
+}
+
+.hero:is(.home, .page) .hero-content > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.hero:is(.home, .page) h1 {
+  max-width: none;
+  margin: 0 calc(-1 * var(--space-page-x));
+  font-size: var(--display-xxl-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--display-xxl-line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hero:is(.home, .page) .hero-marquee-track {
+  display: inline-flex;
+  animation: hero-marquee 40s linear infinite;
+}
+
+.hero:is(.home, .page) .hero-marquee-item {
+  padding: 0 0.15em 0 var(--space-page-x);
+}
+
+.hero:is(.home, .page) .hero-content p {
+  font-size: var(--heading-s-size);
+  line-height: var(--heading-s-line);
+  text-align: center;
+}
+
+@keyframes hero-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero:is(.home, .page) .hero-marquee-track {
+    animation: none;
+  }
+}
+
+/* variant: banner (full-bleed photo, title left / text right) */
+.hero.banner {
+  justify-content: flex-start;
+  min-height: clamp(480px, 50vw, 720px);
+}
+
+.hero.banner .hero-background::after {
+  background: linear-gradient(180deg, var(--color-black) 0%, rgb(0 0 0 / 0%) 100%);
+}
+
+.hero.banner .hero-content > div {
+  display: grid;
+  gap: var(--space-m);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.hero.banner h2 {
+  margin: 0;
+  font-size: var(--display-xl-size);
+  line-height: var(--display-xl-line);
+  text-transform: uppercase;
+}
+
+.hero.banner .hero-content p {
+  max-width: 437px;
+}
+
+@media (width >= 900px) {
+  .hero:is(.home, .page) {
+    padding-bottom: var(--space-4xl);
+  }
+
+  .hero.banner .hero-content > div {
+    grid-template-columns: minmax(0, 783px) minmax(0, 437px);
+    justify-content: space-between;
+    align-items: start;
+  }
+}
+
+/* ==========================================================================
+   Motion (only under html.motion, see scripts/motion.js)
+   ========================================================================== */
+
+/* scroll cue: thin line with a travelling light, sits in the hero's bottom padding */
+.hero:is(.home, .page) .hero-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-s);
+  translate: -50% 0;
+  width: 32px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: calc(1 - var(--progress) * 5);
+}
+
+.hero:is(.home, .page) .hero-scroll-cue span {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: rgb(255 255 255 / 35%);
+  overflow: clip;
+}
+
+.hero:is(.home, .page) .hero-scroll-cue span::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
+  background: var(--color-white);
+  translate: 0 -100%;
+}
+
+.hero:is(.home, .page) .hero-scroll-cue:focus-visible {
+  outline-offset: 2px;
+}
+
+@keyframes hero-settle {
+  from { scale: 1.08; }
+}
+
+@keyframes hero-unveil {
+  from { opacity: 0.85; }
+  to { opacity: 0; }
+}
+
+@keyframes hero-letter {
+  from { translate: 0 105%; }
+}
+
+@keyframes hero-cue-in {
+  from { opacity: 0; }
+}
+
+@keyframes hero-cue-travel {
+  0% { translate: 0 -100%; }
+
+  60%,
+  100% { translate: 0 250%; }
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* on load: photo settles while a dark veil lifts (the photo itself is never hidden) */
+  .motion .hero:is(.home, .page) .hero-background img {
+    animation: hero-settle 2600ms var(--ease-out) both;
+  }
+
+  .motion .hero:is(.home, .page) .hero-background::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--color-black);
+    opacity: 0;
+    pointer-events: none;
+    animation: hero-unveil 1400ms var(--ease-out) both;
+  }
+
+  /* letters rise from below the heading's own clipping edge, one after another */
+  .motion .hero:is(.home, .page) .hero-letter {
+    display: inline-block;
+    animation: hero-letter 1100ms var(--ease-mask) both;
+    animation-delay: calc(250ms + var(--i) * 45ms);
+  }
+
+  /* start the slow marquee once the intro has settled */
+  .motion .hero:is(.home, .page) .hero-marquee-track {
+    animation-delay: 2400ms;
+  }
+
+  .motion .hero:is(.home, .page) .hero-content p {
+    animation: hero-fade-up var(--dur-section) var(--ease-out) 1200ms both;
+  }
+
+  .motion .hero:is(.home, .page) .hero-scroll-cue {
+    animation: hero-cue-in var(--dur-section) var(--ease-out) 1800ms backwards;
+  }
+
+  .motion .hero:is(.home, .page) .hero-scroll-cue span::after {
+    animation: hero-cue-travel 2400ms var(--ease-mask) 2200ms infinite;
+  }
+
+  /* on scroll: photo drifts slower than the page, wordmark slower still, hero eases into black */
+  .motion .hero:is(.home, .page) .hero-background picture {
+    translate: 0 calc(var(--progress) * 28%);
+  }
+
+  .motion .hero:is(.home, .page) .hero-content {
+    translate: 0 calc(var(--progress) * 30%);
+  }
+
+  .motion .hero:is(.home, .page)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-black);
+    opacity: calc(var(--progress) * 0.8);
+    pointer-events: none;
+  }
+
+  /* banner: photo opens from a slight inset to full width as it scrolls in, then drifts */
+  .motion .hero.banner .hero-background {
+    --inset: clamp(0, 1 - var(--progress) * 2.2, 1);
+
+    clip-path: inset(calc(var(--inset) * 7%) calc(var(--inset) * 5%));
+  }
+
+  .motion .hero.banner .hero-background picture {
+    scale: 1.08;
+    translate: 0 calc((var(--progress) - 0.5) * 8%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero:is(.home, .page) .hero-scroll-cue {
+    opacity: 1;
+  }
+
+  .hero:is(.home, .page) .hero-scroll-cue span::after {
+    translate: 0 75%;
+  }
+}
+
+/* ==========================================================================
+   Variant: page (inner-page hero: scrolling title + in-page link bar)
+   Shares the home variant's photo, title and motion.
+   ========================================================================== */
+
+.hero.page {
+  min-height: clamp(480px, 51.4vw, 740px);
+  padding-bottom: var(--space-page-x);
+}
+
+.hero.page .hero-background::after {
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0%) 0%, var(--color-black) 100%),
+    var(--color-overlay-20);
+}
+
+.hero.page .hero-content > div {
+  gap: var(--space-xl);
+}
+
+.hero.page .hero-content ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s) var(--space-m);
+  margin: 0;
+  padding: var(--space-m);
+  list-style: none;
+  background: var(--color-overlay-subtle);
+  backdrop-filter: blur(24px);
+  border-radius: 2px;
+}
+
+.hero.page .hero-content li a:any-link {
+  position: relative;
+  color: var(--color-white);
+  font-size: clamp(16px, 1.67vw, 24px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.hero.page .hero-content li a:any-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: currentcolor;
+  scale: 0 1;
+  transition: scale var(--dur-micro) var(--ease-out);
+}
+
+.hero.page .hero-content li a:hover,
+.hero.page .hero-content li a:focus-visible {
+  text-decoration: none;
+}
+
+.hero.page .hero-content li a:hover::after,
+.hero.page .hero-content li a:focus-visible::after {
+  scale: 1 1;
+}
+
+@media (width >= 900px) {
+  .hero.page {
+    padding-bottom: 40px;
+  }
+
+  .hero.page .hero-content > div {
+    gap: var(--space-3xl);
+  }
+
+  .hero.page .hero-content ul {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px var(--space-m);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion .hero.page .hero-content ul {
+    animation: hero-fade-up var(--dur-section) var(--ease-out) 1200ms both;
   }
 }

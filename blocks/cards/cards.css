@@ -1,4 +1,9 @@
-.cards > ul {
+/*
+ * The cards list is an editable <ul>: in the DA quick-edit canvas it is wrapped in
+ * .prosemirror-editor, so every "> ul" rule has a .prosemirror-editor twin.
+ */
+.cards > ul,
+.cards .prosemirror-editor ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -7,7 +12,8 @@
   gap: 24px;
 }
 
-.cards > ul > li {
+.cards > ul > li,
+.cards .prosemirror-editor ul > li {
   border: 1px solid #dadada;
   background-color: var(--background-color);
 }
@@ -20,8 +26,604 @@
   line-height: 0;
 }
 
-.cards > ul > li img {
+.cards li img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+/* variants are independent of each other, so cross-variant specificity order doesn't matter */
+/* stylelint-disable no-descending-specificity */
+
+/* variant: kpi (key figures with a divider line) */
+.cards.kpi > ul,
+.cards.kpi .prosemirror-editor ul {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-xl) var(--space-m);
+}
+
+.cards.kpi > ul > li,
+.cards.kpi .prosemirror-editor ul > li {
+  border: 0;
+  border-left: 2px solid var(--divider-color, var(--color-grey-500));
+  background: none;
+}
+
+.cards.kpi .cards-card-body {
+  margin: 0 0 0 var(--space-m);
+}
+
+.cards.kpi h3,
+.cards.kpi p {
+  margin: 0;
+}
+
+.cards.kpi h3 {
+  font-size: var(--display-l-size);
+  line-height: var(--display-l-line);
+  text-transform: uppercase;
+}
+
+/* unit and description paragraphs are marked by cards.js */
+.cards.kpi .cards-kpi-unit {
+  margin-top: var(--space-m);
+  color: var(--text-muted-color);
+  font-size: var(--heading-m-size);
+  line-height: var(--heading-m-line);
+  font-weight: var(--font-weight-medium);
+}
+
+.cards.kpi .cards-kpi-text {
+  margin-top: var(--space-xl);
+  max-width: 260px;
+  color: var(--text-muted-color);
+}
+
+/* variant: facilities (horizontally scrolling, staggered image/text cards) */
+.cards.facilities > ul,
+.cards.facilities .prosemirror-editor ul {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-page-x);
+  margin: 0 calc(-1 * var(--space-page-x));
+  padding: 0 var(--space-page-x) var(--space-m);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-grey-500) transparent;
+}
+
+.cards.facilities > ul > li,
+.cards.facilities .prosemirror-editor ul > li {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 min(85%, 899px);
+  gap: var(--space-l);
+  border: 0;
+  background: none;
+  scroll-snap-align: start;
+}
+
+.cards.facilities .cards-card-body {
+  margin: 0;
+}
+
+.cards.facilities li img {
+  display: block;
+  aspect-ratio: 899 / 548;
+  scale: 1;
+}
+
+/* heading margin + paragraph margin give the 32px title gap without sibling selectors */
+.cards.facilities h3 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--heading-xl-size);
+  line-height: var(--heading-xl-line);
+  text-transform: uppercase;
+}
+
+.cards.facilities p {
+  margin: var(--space-m) 0 0;
+  max-width: 437px;
+}
+
+.cards.facilities a:any-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-white);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+}
+
+.cards.facilities a:any-link::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-top: 2px solid currentcolor;
+  border-right: 2px solid currentcolor;
+  transform: rotate(45deg);
+  translate: 0 0;
+  transition: translate var(--dur-micro) var(--ease-out);
+}
+
+@media (width >= 900px) {
+  .cards.kpi > ul,
+  .cards.kpi .prosemirror-editor ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .cards.kpi .cards-kpi-text {
+    margin-top: var(--space-xxl);
+  }
+
+  .cards.facilities > ul,
+  .cards.facilities .prosemirror-editor ul {
+    gap: var(--space-xl);
+  }
+
+  .cards.facilities > ul > li,
+  .cards.facilities .prosemirror-editor ul > li {
+    flex-basis: min(66.1%, 899px);
+    gap: var(--space-xl);
+  }
+
+  /* every second card shows its text above the image */
+  .cards.facilities > ul > li:nth-child(even) .cards-card-image,
+  .cards.facilities .prosemirror-editor ul > li:nth-child(even) .cards-card-image {
+    order: 2;
+  }
+}
+
+/* ==========================================================================
+   Motion (only under html.motion, see scripts/motion.js)
+   The card <li> carries the reveal; its parts follow with their own offsets.
+   ========================================================================== */
+
+.motion .cards li[data-reveal='stat']:not(.is-revealed),
+.motion .cards li[data-reveal='card']:not(.is-revealed) {
+  opacity: 1;
+}
+
+/* kpi: divider draws downward, figure rises from its mask and counts up, labels follow */
+.motion .cards.kpi li[data-reveal='stat'] {
+  position: relative;
+}
+
+.motion .cards.kpi li[data-reveal='stat'] h3,
+.motion .cards.kpi li[data-reveal='stat'] .cards-kpi-unit,
+.motion .cards.kpi li[data-reveal='stat'] .cards-kpi-text {
+  transition-property: opacity, translate, clip-path;
+  transition-duration: var(--dur-text);
+  transition-timing-function: var(--ease-out);
+}
+
+.motion .cards.kpi li[data-reveal='stat'] h3 {
+  transition-duration: var(--dur-section);
+  transition-timing-function: var(--ease-mask);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 150ms);
+}
+
+.motion .cards.kpi li[data-reveal='stat'] .cards-kpi-unit {
+  transition-delay: calc(var(--reveal-delay, 0ms) + 450ms);
+}
+
+.motion .cards.kpi li[data-reveal='stat'] .cards-kpi-text {
+  transition-delay: calc(var(--reveal-delay, 0ms) + 560ms);
+}
+
+.motion .cards.kpi li[data-reveal='stat']:not(.is-revealed) .cards-kpi-unit,
+.motion .cards.kpi li[data-reveal='stat']:not(.is-revealed) .cards-kpi-text {
+  opacity: 0;
+  translate: 0 var(--reveal-distance);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion .cards.kpi > ul > li[data-reveal='stat'],
+  .motion .cards.kpi .prosemirror-editor ul > li[data-reveal='stat'] {
+    border-left-color: transparent;
+  }
+
+  .motion .cards.kpi li[data-reveal='stat']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -2px;
+    width: 2px;
+    background: var(--divider-color, var(--color-grey-500));
+    scale: 1 0;
+    transform-origin: top;
+    transition: scale 1100ms var(--ease-mask) var(--reveal-delay, 0ms);
+  }
+
+  .motion .cards.kpi li[data-reveal='stat'].is-revealed::before {
+    scale: 1 1;
+  }
+
+  .motion .cards.kpi li[data-reveal='stat']:not(.is-revealed) h3 {
+    translate: 0 100%;
+    clip-path: inset(-1em -1em 100% -1em);
+  }
+
+  /* count-up: the real figure keeps its space; the counter is drawn on top of it */
+  .motion .cards.kpi li[data-reveal='stat'] h3[data-count] {
+    position: relative;
+    color: transparent;
+    counter-reset: kpi-count var(--count);
+    transition:
+      translate var(--dur-section) var(--ease-mask) calc(var(--reveal-delay, 0ms) + 150ms),
+      clip-path var(--dur-section) var(--ease-mask) calc(var(--reveal-delay, 0ms) + 150ms),
+      --count 1800ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 250ms);
+  }
+
+  .motion .cards.kpi h3[data-count]::after {
+    content: counter(kpi-count) attr(data-count-suffix);
+    position: absolute;
+    inset: 0;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .motion .cards.kpi li.is-revealed h3[data-count] {
+    --count: var(--count-to);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion .cards.kpi li[data-reveal='stat']:not(.is-revealed) h3,
+  .motion .cards.kpi li[data-reveal='stat']:not(.is-revealed) .cards-kpi-unit,
+  .motion .cards.kpi li[data-reveal='stat']:not(.is-revealed) .cards-kpi-text {
+    opacity: 0;
+    translate: none;
+  }
+}
+
+/* facilities: image opens upward and settles, title rises from its mask, copy and link follow */
+.motion .cards li[data-reveal='card'] .cards-card-image {
+  clip-path: inset(0);
+  transition: clip-path 1100ms var(--ease-mask);
+}
+
+.motion .cards li[data-reveal] h3 {
+  clip-path: inset(-1em);
+}
+
+.motion .cards li[data-reveal='card'] img {
+  transition: scale var(--dur-settle) var(--ease-out);
+}
+
+.motion .cards li[data-reveal='card'] h3,
+.motion .cards li[data-reveal='card'] p {
+  transition:
+    opacity var(--dur-text) var(--ease-out) 450ms,
+    translate var(--dur-text) var(--ease-out) 450ms,
+    clip-path var(--dur-text) var(--ease-out) 450ms;
+}
+
+.motion .cards li[data-reveal='card'] h3 {
+  transition-duration: var(--dur-section);
+  transition-timing-function: var(--ease-mask);
+  transition-delay: 300ms;
+}
+
+.motion .cards li[data-reveal='card'] p:has(a) {
+  transition-delay: 560ms;
+}
+
+.motion .cards li[data-reveal='card']:not(.is-revealed) p {
+  opacity: 0;
+  translate: 0 var(--reveal-distance);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion .cards li[data-reveal='card']:not(.is-revealed) .cards-card-image {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  .motion .cards li[data-reveal='card']:not(.is-revealed) img {
+    scale: var(--image-settle-scale);
+  }
+
+  .motion .cards li[data-reveal='card']:not(.is-revealed) h3 {
+    translate: 0 100%;
+    clip-path: inset(-1em -1em 100% -1em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion .cards li[data-reveal='card']:not(.is-revealed) .cards-card-image,
+  .motion .cards li[data-reveal='card']:not(.is-revealed) h3,
+  .motion .cards li[data-reveal='card']:not(.is-revealed) p {
+    opacity: 0;
+    translate: none;
+  }
+
+  .motion .cards li[data-reveal='card'] .cards-card-image {
+    transition: opacity 200ms linear;
+  }
+}
+
+/* facilities interaction: slow zoom, deepening gradient and chevron nudge */
+.cards:is(.facilities, .news) .cards-card-image {
+  position: relative;
+  overflow: clip;
+}
+
+.cards:is(.facilities, .news) .cards-card-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 35%, rgb(0 0 0 / 45%) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-text) var(--ease-out);
+}
+
+.cards:is(.facilities, .news) li:focus-within .cards-card-image::after {
+  opacity: 1;
+}
+
+.cards:is(.facilities, .news) li:focus-within a:any-link::after,
+.cards:is(.facilities, .news) a:focus-visible::after {
+  translate: 4px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cards:is(.facilities, .news) li:hover .cards-card-image::after {
+    opacity: 1;
+  }
+
+  .motion .cards li[data-reveal='card'].is-revealed:hover img,
+  .cards:is(.facilities, .news) li:hover img {
+    scale: var(--hover-zoom);
+    transition: scale 1200ms var(--ease-out);
+  }
+
+  .cards:is(.facilities, .news) li:hover a:any-link::after {
+    translate: 4px 0;
+  }
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  /* touch: brief feedback while a card is pressed */
+  .cards:is(.facilities, .news) li:active img {
+    scale: 1.02;
+    transition: scale var(--dur-micro) var(--ease-out);
+  }
+}
+
+/* ==========================================================================
+   Variant: news (carousel; the active card is shown large)
+   ========================================================================== */
+
+main .section:has(.cards.news) > .default-content-wrapper,
+main .section:has(.cards.team) > .default-content-wrapper {
+  padding-bottom: var(--space-3xl);
+}
+
+.cards.news > ul,
+.cards.news .prosemirror-editor ul {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.cards.news > ul > li,
+.cards.news .prosemirror-editor ul > li {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 min(85%, 668px);
+  gap: var(--space-l);
+  border: 0;
+  background: none;
+  scroll-snap-align: start;
+}
+
+.cards.news .cards-card-body {
+  margin: 0;
+}
+
+.cards.news li img {
+  display: block;
+  aspect-ratio: 4 / 3;
+  scale: 1;
+}
+
+.cards.news h3 {
+  margin: 0;
+  font-size: var(--heading-s-size);
+  line-height: var(--heading-s-line);
+  text-transform: uppercase;
+}
+
+.cards.news p {
+  margin: var(--space-m) 0 0;
+}
+
+.cards.news a:any-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-white);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+}
+
+.cards.news a:any-link::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-top: 2px solid currentcolor;
+  border-right: 2px solid currentcolor;
+  transform: rotate(45deg);
+  translate: 0 0;
+  transition: translate var(--dur-micro) var(--ease-out);
+}
+
+.cards.news .cards-news-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-m);
+  margin-top: var(--space-m);
+}
+
+.cards.news .cards-news-controls button {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgb(255 255 255 / 20%);
+  color: var(--color-white);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+}
+
+.cards.news .cards-news-controls button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid currentcolor;
+  border-right: 2px solid currentcolor;
+  translate: -65% -50%;
+  rotate: 45deg;
+}
+
+.cards.news .cards-news-controls .cards-news-prev::after {
+  translate: -35% -50%;
+  rotate: -135deg;
+}
+
+.cards.news .cards-news-controls button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 35%);
+}
+
+.cards.news .cards-news-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (width >= 900px) {
+  /* small cards 322px, the active card 668px, in a 1360px row */
+  .cards.news > ul > li,
+  .cards.news .prosemirror-editor ul > li {
+    flex-basis: calc((100% - 2 * var(--space-m)) * 0.2454);
+    transition: flex-basis var(--dur-text) var(--ease-out);
+  }
+
+  .cards.news > ul > li.is-active,
+  .cards.news .prosemirror-editor ul > li.is-active {
+    flex-basis: calc((100% - 2 * var(--space-m)) * 0.5092);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards.news > ul > li,
+  .cards.news .prosemirror-editor ul > li {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Variant: team (staggered portraits)
+   ========================================================================== */
+
+.cards.team > ul,
+.cards.team .prosemirror-editor ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+}
+
+.cards.team > ul > li,
+.cards.team .prosemirror-editor ul > li {
+  width: min(80%, 437px);
+  border: 0;
+  background: none;
+}
+
+.cards.team li:nth-child(odd) {
+  justify-self: end;
+}
+
+.cards.team .cards-card-image {
+  overflow: clip;
+}
+
+/* the portraits drift while scrolling, so the card's reveal mask leaves room for it */
+.motion .cards.team li[data-reveal] {
+  clip-path: inset(-120px);
+}
+
+.cards.team li img {
+  display: block;
+  aspect-ratio: 437 / 546;
+  scale: 1;
+}
+
+.cards.team .cards-card-body {
+  margin: var(--space-l) 0 0;
+}
+
+.cards.team h3 {
+  margin: 0;
+  font-size: var(--heading-m-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--heading-m-line);
+  text-transform: uppercase;
+}
+
+.cards.team p {
+  margin: var(--space-m) 0 0;
+  font-size: clamp(18px, 1.67vw, 24px);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+@media (width >= 900px) {
+  .cards.team > ul,
+  .cards.team .prosemirror-editor ul {
+    gap: 0;
+  }
+
+  /* editorial zig-zag: right, left, centre – then repeat */
+  .cards.team li:nth-child(3n + 1) {
+    justify-self: end;
+    margin-right: 0;
+  }
+
+  .cards.team li:nth-child(3n + 2) {
+    justify-self: start;
+    margin: -32px 0 0 calc(116 / 1360 * 100%);
+  }
+
+  .cards.team li:nth-child(3n) {
+    justify-self: start;
+    margin: 124px 0 0 calc(696 / 1360 * 100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the middle portrait of each trio drifts a little against the scroll */
+  .motion .cards.team li.scroll-fx:nth-child(3n + 2) .cards-card-image,
+  .motion .cards.team li.scroll-fx:nth-child(3n + 2) .cards-card-body {
+    transform: translateY(calc((var(--progress) - 0.5) * -60px));
+  }
+
+  .motion .cards.team li.scroll-fx:nth-child(3n) .cards-card-image,
+  .motion .cards.team li.scroll-fx:nth-child(3n) .cards-card-body {
+    transform: translateY(calc((var(--progress) - 0.5) * -30px));
+  }
 }

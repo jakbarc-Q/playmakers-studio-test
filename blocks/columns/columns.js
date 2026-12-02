@@ -1,3 +1,5 @@
+import { reveal } from '../../scripts/motion.js';
+
 export default function decorate(block) {
   const cols = [...block.firstElementChild.children];
   block.classList.add(`columns-${cols.length}-cols`);
@@ -14,5 +16,13 @@ export default function decorate(block) {
         }
       }
     });
+  });
+
+  // motion: each row reveals its text in reading order; image columns open as one piece
+  [...block.children].forEach((row) => {
+    const items = [...row.children].flatMap((col) => (
+      col.classList.contains('columns-img-col') ? [col] : [...col.children]
+    ));
+    reveal(row, items, { step: 120 });
   });
 }

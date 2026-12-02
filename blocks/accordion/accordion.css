@@ -1,0 +1,141 @@
+/* accordion: full-width stacked rows that overlap by 40px, cycling orange / black / white */
+main > .section.accordion-container {
+  padding-bottom: 0;
+}
+
+main > .section.accordion-container > .accordion-wrapper {
+  max-width: none;
+  padding: 0;
+}
+
+main > .section.accordion-container > .default-content-wrapper {
+  padding-bottom: var(--space-3xl);
+}
+
+.accordion {
+  --accordion-overlap: 40px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.accordion .accordion-item {
+  --item-bg: var(--color-accent);
+  --item-color: var(--color-black);
+
+  position: relative;
+  background: var(--item-bg);
+  color: var(--item-color);
+}
+
+.accordion .accordion-item:nth-child(3n + 2) {
+  --item-bg: var(--color-black);
+  --item-color: var(--color-white);
+}
+
+.accordion .accordion-item:nth-child(3n) {
+  --item-bg: var(--color-white);
+  --item-color: var(--color-black);
+}
+
+.accordion .accordion-item + .accordion-item {
+  margin-top: calc(-1 * var(--accordion-overlap));
+}
+
+.accordion .accordion-item-label,
+.accordion .accordion-item-static {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-l);
+  padding: calc(var(--space-page-x) + 20px) var(--space-page-x) max(var(--space-page-x), var(--accordion-overlap));
+}
+
+.accordion .accordion-item-label {
+  list-style: none;
+  cursor: pointer;
+}
+
+.accordion .accordion-item-label::-webkit-details-marker {
+  display: none;
+}
+
+.accordion .accordion-item-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.accordion .accordion-item-title :is(h2, h3, h4, p) {
+  margin: 0;
+  font-size: var(--display-m-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--display-l-line);
+  text-transform: uppercase;
+}
+
+/* plus / minus toggle drawn in CSS */
+.accordion .accordion-item-label::after {
+  content: '';
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background:
+    linear-gradient(currentcolor, currentcolor) center / 28px 2px no-repeat,
+    linear-gradient(currentcolor, currentcolor) center / 2px 28px no-repeat;
+  transition: rotate var(--dur-micro) var(--ease-out);
+}
+
+.accordion details[open] > .accordion-item-label::after {
+  background: linear-gradient(currentcolor, currentcolor) center / 28px 2px no-repeat;
+}
+
+.accordion .accordion-item-label:focus-visible {
+  outline-offset: -6px;
+}
+
+.accordion .accordion-item-body {
+  padding: 0 var(--space-page-x) calc(var(--space-page-x) + var(--accordion-overlap));
+  max-width: 899px;
+}
+
+.accordion .accordion-item-body > :first-child {
+  margin-top: 0;
+}
+
+/* smooth open / close where the browser can animate to the content height */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .accordion details {
+      interpolate-size: allow-keywords;
+    }
+
+    .accordion details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--dur-text) var(--ease-out),
+        content-visibility var(--dur-text) var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+
+    .accordion details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+@media (width < 900px) {
+  .accordion {
+    --accordion-overlap: 24px;
+  }
+
+  .accordion .accordion-item-label::after {
+    width: 28px;
+    height: 28px;
+    background-size: 20px 2px, 2px 20px;
+  }
+
+  .accordion details[open] > .accordion-item-label::after {
+    background-size: 20px 2px;
+  }
+}

@@ -31,3 +31,178 @@
     order: unset;
   }
 }
+
+/* variants are independent of each other, so cross-variant specificity order doesn't matter */
+/* stylelint-disable no-descending-specificity */
+
+/* variant: intro (label left, large statement right) */
+main > .section.columns-container:has(.columns.intro) {
+  padding: var(--space-xxl) 0;
+}
+
+.columns.intro > div {
+  gap: var(--space-l);
+}
+
+.columns.intro h2,
+.columns.intro p {
+  margin: 0;
+}
+
+.columns.intro h2 {
+  font-size: var(--heading-s-size);
+  line-height: var(--heading-s-line);
+  text-transform: uppercase;
+}
+
+/* one blank line between statement paragraphs, as a gap (no sibling selectors) */
+.columns.intro > div > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--heading-m-size) * var(--heading-m-line));
+}
+
+.columns.intro > div > div:last-child p {
+  font-size: var(--heading-m-size);
+  line-height: var(--heading-m-line);
+  font-weight: var(--font-weight-regular);
+}
+
+/* variant: media (text left, edge-to-edge map right) */
+main > .section.columns-container:has(.columns.media) {
+  padding: var(--space-3xl) 0 0;
+  overflow: hidden;
+}
+
+.columns.media > div {
+  gap: var(--space-xxl);
+}
+
+/* spacing comes from each element's own margin, so it holds in the editor too */
+.columns.media h2 {
+  margin: 0;
+  font-size: var(--display-xl-size);
+  line-height: var(--display-xl-line);
+  text-transform: uppercase;
+}
+
+.columns.media h3 {
+  margin: var(--space-xl) 0 0;
+  font-size: var(--heading-m-size);
+  line-height: var(--heading-m-line);
+}
+
+.columns.media p:not(:has(picture)) {
+  margin: var(--space-m) 0 0;
+  color: var(--color-grey-300);
+}
+
+.columns.media .columns-img-col picture {
+  display: block;
+}
+
+.columns.media .columns-img-col img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (width >= 900px) {
+  main > .section.columns-container:has(.columns.intro) {
+    padding: var(--space-4xl) 0;
+  }
+
+  .columns.intro > div {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-xl);
+  }
+
+  .columns.intro > div > div:first-child {
+    flex: 0 1 322px;
+  }
+
+  .columns.intro > div > div:last-child {
+    flex: 0 1 899px;
+  }
+
+  /* the image runs to the page edge on whichever side it sits */
+  main > .section.columns-container:has(.columns.media) > .columns-wrapper {
+    padding-right: 0;
+  }
+
+  main > .section.columns-container:has(.columns.media > div > .columns-img-col:first-child) > .columns-wrapper {
+    padding-right: var(--space-page-x);
+    padding-left: 0;
+  }
+
+  .columns.media > div {
+    align-items: flex-end;
+    gap: var(--space-m);
+  }
+
+  .columns.media > div > div:not(.columns-img-col) {
+    flex: 0 1 615px;
+    padding-bottom: var(--space-3xl);
+  }
+
+  /* 80px title gap = 32px here + the 48px top margin of the first figure */
+  .columns.media > div > div:not(.columns-img-col) h2 {
+    margin-bottom: calc(var(--space-3xl) - var(--space-xl));
+  }
+
+  .columns.media > div > .columns-img-col {
+    flex: 0 1 761px;
+  }
+
+  /* compact: smaller title, square image, text and image pushed apart */
+  .columns.media.compact > div {
+    justify-content: space-between;
+    gap: 56px;
+  }
+
+  .columns.media.compact > div > div:not(.columns-img-col) {
+    flex-basis: 553px;
+  }
+
+  .columns.media.compact > div > div:not(.columns-img-col) h2 {
+    margin-bottom: calc(var(--space-3xl) - var(--space-m));
+  }
+
+  .columns.media.compact > div > .columns-img-col {
+    flex-basis: 708px;
+  }
+}
+
+/* variant modifier: compact (used on inner pages) */
+.columns.media.compact h2 {
+  font-size: var(--display-m-size);
+  line-height: var(--display-l-line);
+}
+
+.columns.media.compact p:not(:has(picture)) {
+  max-width: 437px;
+  color: inherit;
+}
+
+.columns.media.compact .columns-img-col img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* variant modifier: quote (decorative opening quote mark before the label) */
+.columns.intro.quote h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.columns.intro.quote h2::before {
+  content: '\201C';
+  flex: none;
+  height: 0.2em;
+  margin-top: -0.02em;
+  font-size: 5.625em;
+  font-weight: var(--font-weight-regular);
+  line-height: 0.75;
+}

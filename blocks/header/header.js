@@ -1,5 +1,6 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
+import { reveal, movementAllowed } from '../../scripts/motion.js';
 
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
@@ -93,7 +94,9 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
 export default async function decorate(block) {
   // load nav as fragment
   const navMeta = getMetadata('nav');
-  const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
+  // workspace previews serve pages under /content/, so look for the nav there too
+  const navRoot = window.location.pathname.startsWith('/content/') ? '/content' : '';
+  const navPath = navMeta ? new URL(navMeta, window.location).pathname : `${navRoot}/nav`;
   const fragment = await loadFragment(navPath);
 
   // decorate nav DOM
@@ -146,15 +149,49 @@ export default async function decorate(block) {
   hamburger.innerHTML = `<button type="button" aria-controls="nav" aria-label="Open navigation">
       <span class="nav-hamburger-icon"></span>
     </button>`;
-  hamburger.addEventListener('click', () => toggleMenu(nav, navSections));
+  hamburger.addEventListener('click', () => {
+    const closing = nav.getAttribute('aria-expanded') === 'true' && !isDesktop.matches;
+    if (closing && movementAllowed() && !nav.classList.contains('nav-closing')) {
+      // let the menu fade out before it collapses
+      nav.classList.add('nav-closing');
+      setTimeout(() => {
+        nav.classList.remove('nav-closing');
+        toggleMenu(nav, navSections);
+      }, 280);
+      return;
+    }
+    if (!nav.classList.contains('nav-closing')) toggleMenu(nav, navSections);
+  });
   nav.prepend(hamburger);
   nav.setAttribute('aria-expanded', 'false');
   // prevent mobile nav behavior on window resize
   toggleMenu(nav, navSections, isDesktop.matches);
   isDesktop.addEventListener('change', () => toggleMenu(nav, navSections, isDesktop.matches));
 
+  // mark the link to the current page (in-page "#" links never count)
+  nav.querySelectorAll('.nav-sections a[href]').forEach((a) => {
+    const href = a.getAttribute('href');
+    if (href.startsWith('#')) return;
+    const url = new URL(a.href);
+    if (url.pathname === window.location.pathname) a.setAttribute('aria-current', 'page');
+  });
+
+  // stagger index for the mobile menu items
+  nav.querySelectorAll('.nav-sections .default-content-wrapper > ul > li').forEach((li, i) => {
+    li.style.setProperty('--i', i);
+  });
+
   const navWrapper = document.createElement('div');
   navWrapper.className = 'nav-wrapper';
   navWrapper.append(nav);
   block.append(navWrapper);
+
+  // entrance: logo, links, language switch and CTA fade in with a short stagger
+  const navItems = [
+    nav.querySelector('.nav-brand'),
+    ...nav.querySelectorAll('.nav-sections .default-content-wrapper > ul > li'),
+    ...nav.querySelectorAll('.nav-tools p:not(.button-wrapper)'),
+    nav.querySelector('.nav-tools .button'),
+  ];
+  reveal(nav, navItems, { type: 'fade', step: 70 });
 }

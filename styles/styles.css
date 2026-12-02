@@ -11,62 +11,105 @@
  */
 
 :root {
+  /* PlayMaker Studios design tokens (from Figma "HOMEPAGE DESKTOP", 1440px frame) */
+
   /* colors */
-  --background-color: white;
-  --light-color: #f8f8f8;
-  --dark-color: #505050;
-  --text-color: #131313;
-  --link-color: #3b63fb;
-  --link-hover-color: #1d3ecf;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-grey-400: #a0a0a0;
+  --color-grey-300: #c0c0c0;
+  --color-grey-500: #878787;
+  --color-accent: #ff5225;
+  --color-overlay-subtle: rgb(0 0 0 / 5%);
+  --color-overlay-20: rgb(0 0 0 / 20%);
+  --background-color: var(--color-black);
+  --light-color: #1a1a1a;
+  --dark-color: var(--color-grey-500);
+  --text-color: var(--color-white);
+  --text-muted-color: var(--color-grey-400);
+  --link-color: var(--color-white);
+  --link-hover-color: var(--color-grey-300);
 
-  /* fonts */
-  --body-font-family: roboto, roboto-fallback, sans-serif;
-  --heading-font-family: roboto-condensed, roboto-condensed-fallback, sans-serif;
+  /* fonts: Founders Grotesk is the design typeface; add licensed files to /fonts to enable it */
+  --body-font-family: 'Founders Grotesk', founders-grotesk-fallback, 'Helvetica Neue', arial, sans-serif;
+  --heading-font-family: var(--body-font-family);
 
-  /* body sizes */
-  --body-font-size-m: 22px;
-  --body-font-size-s: 19px;
-  --body-font-size-xs: 17px;
+  /* type scale (mobile first, fluid up to the 1440px design) */
+  --display-xxl-size: clamp(88px, 20.8vw, 300px); /* hero wordmark 300/240 */
+  --display-xxl-line: 0.8;
+  --display-xl-size: clamp(40px, 8.9vw, 128px); /* section titles 128/102 */
+  --display-xl-line: 0.8;
+  --display-l-size: clamp(56px, 6.7vw, 96px); /* KPI numbers 96/84 */
+  --display-l-line: 0.875;
+  --display-m-size: clamp(34px, 6.7vw, 96px); /* text titles 96/84 (accordion, compact columns) */
+  --heading-xl-size: clamp(36px, 5vw, 72px); /* card titles 72/64 */
+  --heading-xl-line: 0.89;
+  --heading-l-size: clamp(32px, 4.45vw, 64px); /* footer headline 64/48 */
+  --heading-l-line: 0.75;
+  --heading-m-size: clamp(28px, 3.34vw, 48px); /* 48/46 */
+  --heading-m-line: 0.96;
+  --heading-s-size: clamp(20px, 2.23vw, 32px); /* 32/32 */
+  --heading-s-line: 1;
+  --body-l-size: clamp(16px, 1.39vw, 20px); /* 20/24 */
+  --body-l-line: 1.2;
+  --label-size: 18px; /* 18/16 */
+  --nav-size: 16px; /* 16/18 */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --letter-spacing-wide: 2px;
 
-  /* heading sizes */
-  --heading-font-size-xxl: 55px;
-  --heading-font-size-xl: 44px;
-  --heading-font-size-l: 34px;
-  --heading-font-size-m: 27px;
-  --heading-font-size-s: 24px;
-  --heading-font-size-xs: 22px;
+  /* legacy boilerplate size tokens, mapped to the design scale */
+  --body-font-size-m: var(--body-l-size);
+  --body-font-size-s: 16px;
+  --body-font-size-xs: 14px;
+  --heading-font-size-xxl: var(--display-xl-size);
+  --heading-font-size-xl: var(--heading-xl-size);
+  --heading-font-size-l: var(--heading-l-size);
+  --heading-font-size-m: var(--heading-m-size);
+  --heading-font-size-s: var(--heading-s-size);
+  --heading-font-size-xs: var(--body-l-size);
+
+  /* spacing */
+  --space-page-x: 20px;
+  --space-section-y: 64px;
+  --space-xs: 8px;
+  --space-s: 12px;
+  --space-m: 24px;
+  --space-l: 32px;
+  --space-xl: 48px;
+  --space-xxl: 64px;
+  --space-3xl: 80px;
+  --space-4xl: 120px;
+  --content-max-width: 1440px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* smooth entrances */
+  --ease-mask: cubic-bezier(0.76, 0, 0.24, 1); /* deliberate mask wipes */
+  --dur-micro: 240ms; /* hovers, small interactions */
+  --dur-text: 700ms; /* text reveals */
+  --dur-image: 1000ms; /* image reveals */
+  --dur-section: 900ms; /* section transitions */
+  --dur-settle: 1600ms; /* slow image settle */
+  --stagger: 90ms;
+  --reveal-distance: 24px;
+  --image-settle-scale: 1.05;
+  --hover-zoom: 1.04;
 
   /* nav height */
   --nav-height: 64px;
 }
 
-/* fallback fonts */
+/* fallback font approximating Founders Grotesk metrics */
 @font-face {
-  font-family: roboto-condensed-fallback;
-  size-adjust: 88.82%;
-  src: local('Arial');
-}
-
-@font-face {
-  font-family: roboto-fallback;
-  size-adjust: 99.529%;
-  src: local('Arial');
+  font-family: founders-grotesk-fallback;
+  size-adjust: 88%;
+  src: local('Helvetica Neue'), local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
 }
 
 @media (width >= 900px) {
   :root {
-    /* body sizes */
-    --body-font-size-m: 18px;
-    --body-font-size-s: 16px;
-    --body-font-size-xs: 14px;
-
-    /* heading sizes */
-    --heading-font-size-xxl: 45px;
-    --heading-font-size-xl: 36px;
-    --heading-font-size-l: 28px;
-    --heading-font-size-m: 22px;
-    --heading-font-size-s: 20px;
-    --heading-font-size-xs: 18px;
+    --space-page-x: 40px;
+    --space-section-y: 80px;
   }
 }
 
@@ -76,12 +119,187 @@ body {
   background-color: var(--background-color);
   color: var(--text-color);
   font-family: var(--body-font-family);
-  font-size: var(--body-font-size-m);
-  line-height: 1.6;
+  font-size: var(--body-l-size);
+  line-height: var(--body-l-line);
 }
 
 body.appear {
   display: block;
+}
+
+/* visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ==========================================================================
+   Motion system (see scripts/motion.js)
+   Hidden states only apply under html.motion, which JavaScript adds.
+   ========================================================================== */
+
+@property --progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --count {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes scroll-progress {
+  from { --progress: 0; }
+  to { --progress: 1; }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--reveal-distance);
+  }
+}
+
+/* reveal types override each other's states on purpose, so source order matters here */
+/* stylelint-disable no-descending-specificity */
+
+/* shared reveal transition */
+.motion [data-reveal] {
+  translate: 0 0;
+  scale: 1;
+
+  /* resting mask is slightly larger than the box, so glyph overhang is never cut off;
+     an explicit inset (not "none") lets the mask animate */
+  clip-path: inset(-1em);
+  transition:
+    opacity var(--dur-text) var(--ease-out) var(--reveal-delay, 0ms),
+    translate var(--dur-text) var(--ease-out) var(--reveal-delay, 0ms),
+    clip-path var(--dur-text) var(--ease-out) var(--reveal-delay, 0ms),
+    scale var(--dur-text) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.motion [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+}
+
+/* fade */
+.motion [data-reveal='fade'] {
+  transition-duration: var(--dur-section);
+}
+
+/* fade-up: short rise */
+.motion [data-reveal='fade-up']:not(.is-revealed) {
+  translate: 0 var(--reveal-distance);
+}
+
+/* mask: rises from below a fixed mask line (clip moves with the text, emulating overflow) */
+.motion [data-reveal='mask'] {
+  transition-duration: var(--dur-section);
+  transition-timing-function: var(--ease-mask);
+}
+
+.motion [data-reveal='mask']:not(.is-revealed) {
+  opacity: 1;
+  translate: 0 100%;
+  clip-path: inset(-1em -1em 100% -1em);
+}
+
+/* wipe: copy uncovers top to bottom, reading like a line-by-line reveal */
+.motion [data-reveal='wipe'] {
+  transition-duration: var(--dur-image);
+}
+
+.motion [data-reveal='wipe']:not(.is-revealed) {
+  translate: 0 12px;
+  clip-path: inset(-1em -1em 100% -1em);
+}
+
+/* image: clipping mask opens upward while the photo settles */
+.motion [data-reveal='image'] {
+  transition-duration: var(--dur-image);
+  transition-timing-function: var(--ease-mask);
+}
+
+.motion [data-reveal='image']:not(.is-revealed) {
+  opacity: 1;
+  clip-path: inset(100% 0 0 0);
+}
+
+.motion [data-reveal='image'] img,
+.motion [data-reveal='backdrop'] img {
+  scale: 1;
+  transition: scale var(--dur-settle) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.motion [data-reveal='image']:not(.is-revealed) img,
+.motion [data-reveal='backdrop']:not(.is-revealed) img {
+  scale: var(--image-settle-scale);
+}
+
+/* backdrop: cinematic fade-in of a section background photo */
+.motion [data-reveal='backdrop'] {
+  transition-duration: 1400ms;
+}
+
+/* scroll-linked progress (0–1), native where supported, JS fallback otherwise */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .motion .scroll-fx {
+      animation: scroll-progress linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    .motion .scroll-fx[data-scroll-range='exit'] {
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* parallax on section background photos */
+@media (prefers-reduced-motion: no-preference) {
+  .motion main > .section > .section-background.scroll-fx picture {
+    scale: 1.08;
+    translate: 0 calc((var(--progress) - 0.5) * 8%);
+  }
+}
+
+/* reduced motion: keep a gentle fade, drop all movement */
+@media (prefers-reduced-motion: reduce) {
+  .motion [data-reveal] {
+    transition-property: opacity;
+    transition-duration: 200ms;
+  }
+
+  .motion [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+    translate: none;
+    clip-path: none;
+  }
+
+  .motion [data-reveal='image'] img,
+  .motion [data-reveal='image']:not(.is-revealed) img,
+  .motion [data-reveal='backdrop'] img,
+  .motion [data-reveal='backdrop']:not(.is-revealed) img {
+    scale: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .motion [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+  }
 }
 
 header {
@@ -107,9 +325,25 @@ h6 {
   margin-top: 0.8em;
   margin-bottom: 0.25em;
   font-family: var(--heading-font-family);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
   scroll-margin: 40px;
+}
+
+/* very long words in big titles may hyphenate instead of overflowing small screens */
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+@media (width < 600px) {
+  h1,
+  h2,
+  h3 {
+    hyphens: auto;
+  }
 }
 
 h1 { font-size: var(--heading-font-size-xxl); }
@@ -179,11 +413,13 @@ button.button {
   max-width: 100%;
   margin: 0;
   border: 2px solid transparent;
-  border-radius: 2.4em;
-  padding: 0.5em 1.2em;
+  border-radius: 0;
+  padding: 14px;
   font: inherit;
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: var(--nav-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 24px;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
   overflow: hidden;
@@ -297,29 +533,231 @@ main img {
 
 /* sections */
 main > .section {
-  margin: 40px 0;
+  position: relative;
+  margin: 0;
+  padding: var(--space-section-y) 0;
 }
 
 main > .section > div {
-  max-width: 1200px;
-  margin: auto;
-  padding: 0 24px;
+  position: relative;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-page-x);
+  box-sizing: border-box;
 }
 
 main > .section:first-of-type {
   margin-top: 0;
 }
 
-@media (width >= 900px) {
-  main > .section > div {
-    padding: 0 32px;
-  }
+/* display headings used as section titles */
+
+/* long section titles wrap like the design; titles with a line break follow the author's break */
+main .default-content-wrapper h2:not(:has(br)) {
+  max-width: 860px;
+}
+
+main .default-content-wrapper h2 {
+  margin: 0;
+  font-size: var(--display-xl-size);
+  line-height: var(--display-xl-line);
+  text-transform: uppercase;
+}
+
+/* section background image (Section Metadata "Background") */
+main > .section > .section-background {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  z-index: 0;
+}
+
+main > .section > .section-background picture,
+main > .section > .section-background img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+main > .section > .section-background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay-20);
 }
 
 /* section metadata */
-main .section.light,
 main .section.highlight {
   background-color: var(--light-color);
   margin: 0;
   padding: 40px 0;
+}
+
+/* section colour styles: light (white) and accent (orange), both with black text */
+main .section.light,
+main .section.accent {
+  --text-color: var(--color-black);
+  --text-muted-color: #292929;
+  --divider-color: #292929;
+
+  color: var(--text-color);
+}
+
+main .section.light {
+  background-color: var(--color-white);
+}
+
+main .section.accent {
+  background-color: var(--color-accent);
+}
+
+main .section.light a:any-link,
+main .section.accent a:any-link {
+  color: currentcolor;
+}
+
+/* section: split intro (title left, text right) */
+main .section.split > .default-content-wrapper {
+  display: grid;
+  gap: var(--space-m);
+}
+
+main .section.split > .default-content-wrapper p {
+  margin: 0;
+  max-width: 437px;
+}
+
+/* section styles are independent of each other (no-descending-specificity is off from the motion system above) */
+
+/* section: studios overview (KPI) */
+main .section.kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xxl);
+  min-height: clamp(640px, 62.5vw, 900px);
+  box-sizing: border-box;
+}
+
+main .section.kpi > .default-content-wrapper {
+  display: grid;
+  gap: var(--space-m);
+  width: 100%;
+}
+
+main .section.kpi > .default-content-wrapper p {
+  margin: 0;
+  max-width: 437px;
+}
+
+main .section.kpi > .cards-wrapper {
+  width: 100%;
+}
+
+/* section: studio facilities */
+main .section.facilities {
+  padding-bottom: var(--space-l);
+}
+
+main .section.facilities > .default-content-wrapper {
+  padding-bottom: var(--space-3xl);
+}
+
+/* section: logo mask artwork */
+main .section.logo-mask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(320px, 50vw, 720px);
+  box-sizing: border-box;
+}
+
+main .section.logo-mask .default-content-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+main .section.logo-mask p {
+  margin: 0;
+  width: min(100%, 960px);
+}
+
+main .section.logo-mask img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* logo-mask motion: the two photo panels (one image) open one after the other */
+@property --panel-left {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --panel-right {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.motion main .section.logo-mask [data-reveal='panels']:not(.is-revealed) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* two rectangles (left 0–48.75%, right 51.25–100%) whose tops rise from the bottom */
+  .motion main .section.logo-mask [data-reveal='panels'] img {
+    clip-path: polygon(
+      0 var(--panel-left), 48.75% var(--panel-left), 48.75% 100%,
+      51.25% 100%, 51.25% var(--panel-right), 100% var(--panel-right),
+      100% 100%, 0 100%
+    );
+    scale: 1;
+    translate: 0 calc((var(--progress) - 0.5) * -6%);
+    transition:
+      --panel-left 1100ms var(--ease-mask) var(--reveal-delay, 0ms),
+      --panel-right 1100ms var(--ease-mask) calc(var(--reveal-delay, 0ms) + 120ms),
+      scale var(--dur-settle) var(--ease-out) var(--reveal-delay, 0ms);
+  }
+
+  .motion main .section.logo-mask [data-reveal='panels']:not(.is-revealed) img {
+    --panel-left: 100%;
+    --panel-right: 100%;
+
+    scale: var(--image-settle-scale);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion main .section.logo-mask [data-reveal='panels']:not(.is-revealed) {
+    opacity: 0;
+  }
+}
+
+/* KPI sections without a photo are a little shorter */
+main .section.kpi:not(.has-background) {
+  min-height: clamp(560px, 54.2vw, 780px);
+}
+
+@media (width >= 900px) {
+  main .section.split > .default-content-wrapper {
+    grid-template-columns: minmax(0, 783px) minmax(0, 437px);
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  main .section.kpi > .default-content-wrapper {
+    grid-template-columns: minmax(0, 783px) minmax(0, 437px);
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  main .section.facilities {
+    padding-bottom: var(--space-3xl);
+  }
 }

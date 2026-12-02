@@ -1,20 +1,304 @@
 footer {
-  background-color: var(--light-color);
-  font-size: var(--body-font-size-xs);
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-size: var(--body-l-size);
 }
 
 footer .footer > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
   margin: auto;
-  max-width: 1200px;
-  padding: 40px 24px 24px;
+  max-width: var(--content-max-width);
+  padding: var(--space-page-x) var(--space-page-x) var(--space-3xl);
+  box-sizing: border-box;
 }
 
-footer .footer p {
+footer .footer .section {
+  padding: 0;
+}
+
+footer .footer .default-content-wrapper {
+  padding: 0;
+}
+
+footer .footer p,
+footer .footer ul,
+footer .footer h2 {
   margin: 0;
+}
+
+footer .footer a:any-link {
+  color: var(--color-white);
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+
+footer .footer img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+footer .footer ul {
+  list-style: none;
+  padding: 0;
+}
+
+/* footer rows are styled independently, so cross-row specificity order doesn't matter */
+/* stylelint-disable no-descending-specificity */
+
+/* pre-footer: stretched logo, enquiry headline, email, arrow artwork */
+footer .footer-prefooter .default-content-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+footer .footer-prefooter .footer-art-logo img {
+  width: 100%;
+}
+
+footer .footer-prefooter h2 {
+  margin-top: var(--space-xxl);
+  font-size: var(--heading-l-size);
+  line-height: var(--heading-l-line);
+  text-transform: uppercase;
+}
+
+footer .footer-prefooter .footer-email {
+  display: inline-block;
+  margin-top: var(--space-l);
+  font-size: var(--heading-l-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--heading-l-line);
+  text-transform: uppercase;
+  text-decoration: none;
+  position: relative;
+  padding-bottom: 0.14em;
+}
+
+/* email underline: on hover it sweeps out to the right and redraws from the left */
+footer .footer-prefooter .footer-email::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(2px, 0.05em);
+  background: currentcolor;
+  transform-origin: left;
+}
+
+footer .footer-prefooter a.footer-email:hover {
+  opacity: 1;
+}
+
+@keyframes footer-underline-sweep {
+  0% {
+    scale: 1 1;
+    transform-origin: right;
+  }
+
+  45% {
+    scale: 0 1;
+    transform-origin: right;
+  }
+
+  55% {
+    scale: 0 1;
+    transform-origin: left;
+  }
+
+  100% {
+    scale: 1 1;
+    transform-origin: left;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  footer .footer-prefooter .footer-email:hover::after,
+  footer .footer-prefooter .footer-email:focus-visible::after {
+    animation: footer-underline-sweep 800ms var(--ease-mask);
+  }
+
+  /* the arrow artwork leans toward the email while it's hovered */
+  footer .footer-prefooter .footer-art-arrow img {
+    translate: 0 0;
+    transition: translate var(--dur-text) var(--ease-out);
+  }
+
+  footer .footer-prefooter .default-content-wrapper:has(.footer-email:hover) .footer-art-arrow img,
+  footer .footer-prefooter .default-content-wrapper:has(.footer-email:focus-visible) .footer-art-arrow img {
+    translate: -8px -8px;
+  }
+}
+
+/* small text links: underline grows from the left */
+footer .footer-brand li a:any-link,
+footer .footer-legal ul:not(:has(.icon)) a:any-link {
+  position: relative;
+}
+
+footer .footer-legal ul:not(:has(.icon)) a:any-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: currentcolor;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--dur-micro) var(--ease-out);
+}
+
+footer .footer-legal ul:not(:has(.icon)) a:hover::after,
+footer .footer-legal ul:not(:has(.icon)) a:focus-visible::after {
+  scale: 1 1;
+}
+
+
+footer .footer-prefooter .footer-art-arrow {
+  align-self: flex-end;
+  width: clamp(96px, 16.7vw, 240px);
+  margin-top: var(--space-l);
+}
+
+footer .footer-prefooter .footer-art-arrow img {
+  width: 100%;
+}
+
+/* brand row: small logo + language switch */
+footer .footer-brand .default-content-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+footer .footer-brand img {
+  width: 120px;
+}
+
+footer .footer-brand ul {
+  display: flex;
+  gap: var(--space-s);
+}
+
+footer .footer-brand li a:any-link,
+footer .footer-legal li a:any-link {
+  display: inline-block;
+  padding-bottom: var(--space-xs);
+  font-size: var(--body-l-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 22px;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+footer .footer-brand li:last-child a:any-link {
+  border-bottom: 1px solid var(--color-white);
+}
+
+/* legal row: policy links + social icons */
+footer .footer-legal .default-content-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+footer .footer-legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-m);
+}
+
+footer .footer-legal ul:has(.icon) {
+  gap: var(--space-xs);
+}
+
+footer .footer-legal ul:has(.icon) a:any-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+footer .footer-legal .icon {
+  width: 32px;
+  height: 32px;
+}
+
+footer .footer a:hover {
+  text-decoration: none;
+  opacity: 0.75;
 }
 
 @media (width >= 900px) {
   footer .footer > div {
-    padding: 40px 32px 24px;
+    gap: var(--space-m);
+  }
+
+  footer .footer-prefooter {
+    margin-bottom: calc(var(--space-4xl) + var(--space-3xl));
+  }
+
+  footer .footer-prefooter h2 {
+    margin-top: var(--space-4xl);
+  }
+
+  footer .footer-prefooter .footer-email {
+    margin-top: 40px;
+  }
+
+  footer .footer-prefooter .footer-art-arrow {
+    position: absolute;
+    top: 100%;
+    right: 40px;
+    margin: 0;
+    transform: translateY(-48px);
+  }
+}
+
+/* mobile (Figma 390 frame): brand, language, social and legal rows are centred,
+   with the social icons above the legal links */
+@media (width < 900px) {
+  footer .footer-brand .default-content-wrapper,
+  footer .footer-legal .default-content-wrapper {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-l);
+    text-align: center;
+  }
+
+  footer .footer-brand {
+    margin-top: var(--space-4xl);
+  }
+
+  footer .footer-brand ul,
+  footer .footer-legal ul {
+    justify-content: center;
+  }
+
+  footer .footer-legal ul:has(.icon) {
+    order: -1;
+    gap: 11px;
+  }
+
+  footer .footer-legal ul:not(:has(.icon)) {
+    gap: var(--space-xs) var(--space-l);
+  }
+}
+
+/* mobile: the enquiry heading flows freely (the desktop line break is ignored) */
+@media (width < 900px) {
+  footer .footer-prefooter h2 br {
+    display: none;
   }
 }
