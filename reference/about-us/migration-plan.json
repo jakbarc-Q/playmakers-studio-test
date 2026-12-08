@@ -1,0 +1,109 @@
+{
+  "pageName": "about-us",
+  "fileKey": "wWo89ss0wrukfuZZ1cLGSY",
+  "pageNodeId": "1:11158",
+  "frameWidth": 1440,
+  "frameHeight": 8148,
+  "blocks": [
+    {
+      "order": 1,
+      "nodeId": "1:11159",
+      "figmaName": "Hero",
+      "y": 0,
+      "height": 740,
+      "build": "hero (page): reuse home marquee/intro + anchor links bar",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 2,
+      "nodeId": "1:11160",
+      "figmaName": "Text&Media",
+      "y": 740,
+      "height": 788,
+      "build": "columns (media, compact)",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 3,
+      "nodeId": "1:11162",
+      "figmaName": "Mission/Vision/Intro (orange)",
+      "y": 1528,
+      "height": 623,
+      "build": "columns (intro, quote) + section style accent",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 4,
+      "nodeId": "1:11163",
+      "figmaName": "Mission/Vision/Intro (white)",
+      "y": 2151,
+      "height": 623,
+      "build": "columns (intro, quote) + section style light",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 5,
+      "nodeId": "1:11164",
+      "figmaName": "Text&Media (white, image left)",
+      "y": 2774,
+      "height": 788,
+      "build": "columns (media, compact) image-first + section style light",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 6,
+      "nodeId": "1:11165",
+      "figmaName": "News Carousel",
+      "y": 3562,
+      "height": 1095,
+      "build": "NEW cards (news) variant: featured-card carousel with prev/next",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 7,
+      "nodeId": "1:11166",
+      "figmaName": "KPI section (orange)",
+      "y": 4657,
+      "height": 780,
+      "build": "cards (kpi) + section style kpi, accent",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 8,
+      "nodeId": "1:11167",
+      "figmaName": "Meet the team",
+      "y": 5437,
+      "height": 900,
+      "build": "default content + NEW cards (team) variant, staggered",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 9,
+      "nodeId": "1:11168",
+      "figmaName": "Accordion Section",
+      "y": 6337,
+      "height": 911,
+      "build": "NEW accordion block (stacked coloured items)",
+      "status": "completed",
+      "validation": "passed"
+    },
+    {
+      "order": 10,
+      "nodeId": "1:11169",
+      "figmaName": "Footer",
+      "y": 7248,
+      "height": 900,
+      "build": "shared footer (reuse)",
+      "status": "completed",
+      "validation": "passed"
+    }
+  ]
+}
